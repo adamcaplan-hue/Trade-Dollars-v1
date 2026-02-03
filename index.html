@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Brief: Capturing Trade Dollars</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+
+    <!-- Design & Palette Configuration -->
+    <!-- Chosen Palette: Warm Neutrals with Strategic Accents. 
+         Background: Stone-50 (Warm White). 
+         Primary Text: Stone-800. 
+         Accents: Orange-500 (Action/Opportunity), Stone-500 (Structure).
+         The goal is a 'Financial/Strategic' look that is calm but authoritative. 
+    -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#f97316', // Orange-500 (Energy/Opportunity)
+                        secondary: '#44403c', // Stone-700 (Depth)
+                        bgWarm: '#fafaf9', // Stone-50
+                        cardWarm: '#ffffff',
+                        borderWarm: '#e7e5e4', // Stone-200
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fafaf9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%; /* Constraints handled by parent grid */
+            height: 300px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .nav-active {
+            border-bottom: 2px solid #f97316;
+            color: #1c1917;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .strategy-step {
+            transition: all 0.3s ease;
+        }
+        .strategy-step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-bgWarm text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Application Structure Plan:
+         1. Header: Title and Context.
+         2. Navigation: Sticky bar to switch between thematic views.
+         3. Dynamic Content Area:
+            - Executive Summary: Dashboard style with high-level stats and the core argument.
+            - Market Landscape: Analysis of US Retailers and current spend flow (Chart).
+            - The Value Proposition: Interactive comparison of outcomes (Chart).
+            - Strategic Roadmap: Actionable steps (Interactive Cards).
+            - Stakeholder Matrix: Who to pitch and what to say (Grid).
+         4. Footer.
+         Rationale: This structure breaks the dense strategic brief into digestible, task-oriented sections, allowing executives to scan the summary or deep-dive into the tactics.
+    -->
+
+    <!-- Header -->
+    <header class="bg-white border-b border-borderWarm shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">I</div>
+                    <h1 class="text-xl font-bold tracking-tight text-stone-900">Trade Optimization Brief</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="router('summary')" id="nav-summary" class="nav-btn nav-active py-5 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">Executive Summary</button>
+                    <button onclick="router('market')" id="nav-market" class="nav-btn py-5 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">Market Landscape</button>
+                    <button onclick="router('value')" id="nav-value" class="nav-btn py-5 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">Value Proposition</button>
+                    <button onclick="router('strategy')" id="nav-strategy" class="nav-btn py-5 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">Strategic Roadmap</button>
+                    <button onclick="router('stakeholders')" id="nav-stakeholders" class="nav-btn py-5 text-sm font-medium text-stone-500 hover:text-stone-900 transition-colors">Key Players</button>
+                </nav>
+                <!-- Mobile Menu Button (Simplified for this SPA) -->
+                <button class="md:hidden text-stone-500 hover:text-stone-900" onclick="alert('Please view on a larger screen for the full interactive dashboard experience.')">
+                    <span class="text-2xl">☰</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- View: Executive Summary -->
+        <section id="view-summary" class="fade-in space-y-8">
+            <!-- Intro Block -->
+            <div class="bg-white rounded-xl p-8 border border-borderWarm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-4">Strategic Overview</h2>
+                <p class="text-stone-600 leading-relaxed max-w-3xl">
+                    Currently, billions in Trade Dollars flow directly to retailers to secure shelf space and fund in-store promotions. This status quo relies on "rented" outcomes with poor attribution. 
+                    <span class="font-semibold text-primary">The Opportunity:</span> By diverting a portion of this budget to Ibotta, brands can drive superior unit velocity and measurable outcomes, leveraging our platform's direct-to-consumer value rather than retailer-controlled pricing.
+                </p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm hover:border-primary transition-colors cursor-default group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-stone-500 uppercase tracking-wide">Current Flow</p>
+                            <h3 class="text-3xl font-bold text-stone-900 mt-2">~90%</h3>
+                        </div>
+                        <span class="text-2xl opacity-50 group-hover:opacity-100 transition-opacity">📉</span>
+                    </div>
+                    <p class="mt-4 text-sm text-stone-600">Of trade budgets are locked into traditional Retailer Pricing & Slotting fees.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm hover:border-primary transition-colors cursor-default group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-stone-500 uppercase tracking-wide">Ibotta Efficiency</p>
+                            <h3 class="text-3xl font-bold text-primary mt-2">3x</h3>
+                        </div>
+                        <span class="text-2xl opacity-50 group-hover:opacity-100 transition-opacity">🚀</span>
+                    </div>
+                    <p class="mt-4 text-sm text-stone-600">Higher unit movement projected when optimizing spend for performance vs. static discounts.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm hover:border-primary transition-colors cursor-default group">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-stone-500 uppercase tracking-wide">Target Market</p>
+                            <h3 class="text-3xl font-bold text-stone-900 mt-2">US Top 10</h3>
+                        </div>
+                        <span class="text-2xl opacity-50 group-hover:opacity-100 transition-opacity">🎯</span>
+                    </div>
+                    <p class="mt-4 text-sm text-stone-600">Focus on shifting spend designated for Walmart, Kroger, Target, and Costco.</p>
+                </div>
+            </div>
+
+            <!-- Visualization & Content Choices: 
+                 Goal: Show the "Problem" visually. 
+                 Method: Pie Chart comparing Current Trade Spend Allocation vs. Optimization Target.
+                 Interaction: None needed for this summary view, keeps it clean.
+            -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-6">Current vs. Optimized Budget Allocation</h3>
+                    <div class="chart-container">
+                        <canvas id="summaryChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-xs text-center text-stone-400">Illustrative redistribution of trade funds.</p>
+                </div>
+                
+                <div class="bg-stone-100 p-6 rounded-xl border border-borderWarm flex flex-col justify-center">
+                    <h3 class="text-lg font-bold text-stone-900 mb-4">Why Now?</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="text-primary font-bold">1.</span>
+                            <p class="text-sm text-stone-700">Retailer media networks are becoming crowded and expensive, diminishing returns on traditional trade spend.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-primary font-bold">2.</span>
+                            <p class="text-sm text-stone-700">Brands need <strong>attribution</strong>. Traditional trade dollars disappear into "price reductions" with no clear user data attached.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-primary font-bold">3.</span>
+                            <p class="text-sm text-stone-700">Ibotta offers a direct lever to move units <strong>now</strong>, independent of retailer category review cycles.</p>
+                        </li>
+                    </ul>
+                    <button onclick="router('strategy')" class="mt-8 self-start px-6 py-2 bg-stone-800 text-white rounded-lg text-sm font-semibold hover:bg-stone-700 transition-colors">View Strategic Roadmap &rarr;</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Market Landscape -->
+        <section id="view-market" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-xl p-8 border border-borderWarm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">US Retail Market Landscape</h2>
+                <p class="text-stone-600 mb-6">
+                    The US Grocery and CPG landscape is consolidated among a few key giants who historically command the vast majority of trade dollars. These "gatekeepers" use trade funds primarily to subsidize their own margin requirements under the guise of "Everyday Low Price" (EDLP) or circular promotions.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-borderWarm shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-stone-900">Estimated Trade Spend Concentration</h3>
+                        <div class="text-xs font-medium bg-stone-100 px-2 py-1 rounded text-stone-500">Top US Retailers</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm flex flex-col gap-4">
+                    <h3 class="text-lg font-bold text-stone-900">Retailer Archetypes</h3>
+                    
+                    <div class="p-4 bg-stone-50 rounded-lg border border-borderWarm">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🛒</span>
+                            <h4 class="font-bold text-stone-800">The EDLP Giant (e.g., Walmart)</h4>
+                        </div>
+                        <p class="text-xs text-stone-600">Demands trade dollars to lower shelf price permanently. <strong>Challenge:</strong> Zero attribution, brands lose pricing power.</p>
+                    </div>
+
+                    <div class="p-4 bg-stone-50 rounded-lg border border-borderWarm">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">💳</span>
+                            <h4 class="font-bold text-stone-800">The Loyalty Leader (e.g., Kroger)</h4>
+                        </div>
+                        <p class="text-xs text-stone-600">Uses trade $ for card-based discounts. <strong>Challenge:</strong> Data is walled-garden, shared only at high aggregate levels.</p>
+                    </div>
+
+                    <div class="p-4 bg-stone-50 rounded-lg border border-borderWarm">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-xl">🎯</span>
+                            <h4 class="font-bold text-stone-800">The Merchandiser (e.g., Target)</h4>
+                        </div>
+                        <p class="text-xs text-stone-600">Focuses on end-caps and visual placement. <strong>Challenge:</strong> High cost for temporary visibility spikes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Value Proposition -->
+        <section id="view-value" class="hidden fade-in space-y-8">
+             <div class="bg-white rounded-xl p-8 border border-borderWarm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">The Value Proposition</h2>
+                <p class="text-stone-600">
+                    Why should brands carve out trade dollars for Ibotta? Because we shift the paradigm from <strong>"Cost of Doing Business"</strong> to <strong>"Investment in Performance."</strong>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Visualization Choice: Bar Chart for side-by-side comparison of metrics -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-4">Outcome Comparison: Retailer Promo vs. Ibotta</h3>
+                    <div class="chart-container">
+                        <canvas id="valueChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Interactive Feature: Click to highlight details -->
+                    <div onclick="highlightValueProp('velocity')" id="prop-velocity" class="cursor-pointer p-6 bg-white border border-borderWarm rounded-xl hover:shadow-md transition-all border-l-4 border-l-stone-300">
+                        <h4 class="text-lg font-bold text-stone-900">1. Higher Units Moved</h4>
+                        <p class="text-sm text-stone-600 mt-2">Unlike a passive price drop on a shelf tag, Ibotta actively incentivizes the purchase decision at the moment of planning. We drive volume, not just subsidies.</p>
+                    </div>
+
+                    <div onclick="highlightValueProp('attribution')" id="prop-attribution" class="cursor-pointer p-6 bg-white border border-borderWarm rounded-xl hover:shadow-md transition-all border-l-4 border-l-stone-300">
+                        <h4 class="text-lg font-bold text-stone-900">2. 1:1 Attribution</h4>
+                        <p class="text-sm text-stone-600 mt-2">Every dollar spent on Ibotta is tied to a verified unit sold. Trade dollars at retailers often disappear into "shrink" or unverified sales lifts.</p>
+                    </div>
+
+                    <div onclick="highlightValueProp('agility')" id="prop-agility" class="cursor-pointer p-6 bg-white border border-borderWarm rounded-xl hover:shadow-md transition-all border-l-4 border-l-stone-300">
+                        <h4 class="text-lg font-bold text-stone-900">3. Strategic Agility</h4>
+                        <p class="text-sm text-stone-600 mt-2">Launch a campaign in days, not months. Retailer trade cycles are rigid; Ibotta is fluid, allowing brands to react to inventory needs instantly.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Strategic Roadmap -->
+        <section id="view-strategy" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-xl p-8 border border-borderWarm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Go-to-Market Strategy</h2>
+                <p class="text-stone-600">
+                    A three-phased approach to unlocking trade budgets. We do not ask for the whole pie immediately; we prove value and expand.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Phase 1 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm strategy-step relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 font-bold text-6xl text-stone-400">1</div>
+                    <h3 class="text-primary font-bold uppercase tracking-wider text-sm mb-2">Phase 1: Infiltrate</h3>
+                    <h4 class="text-xl font-bold text-stone-900 mb-4">The "Test & Learn" Carve-out</h4>
+                    <ul class="space-y-3 text-sm text-stone-600">
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Target "Shopper Marketing" budgets first (more flexible than core Trade).</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Propose a specific "New Product Launch" support package.</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Goal: 5-10% of a specific retailer's trade allocation for a single quarter.</li>
+                    </ul>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm strategy-step relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 font-bold text-6xl text-stone-400">2</div>
+                    <h3 class="text-primary font-bold uppercase tracking-wider text-sm mb-2">Phase 2: Prove</h3>
+                    <h4 class="text-xl font-bold text-stone-900 mb-4">The Data Disruption</h4>
+                    <ul class="space-y-3 text-sm text-stone-600">
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Run A/B test: Retailer Circular vs. Ibotta Boost.</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Present "Cost Per Unit Moved" (CPU) analysis to Finance teams.</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Highlight the "Zero Waste" aspect of Ibotta spend (pay only for performance).</li>
+                    </ul>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm strategy-step relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 font-bold text-6xl text-stone-400">3</div>
+                    <h3 class="text-primary font-bold uppercase tracking-wider text-sm mb-2">Phase 3: Scale</h3>
+                    <h4 class="text-xl font-bold text-stone-900 mb-4">The Strategic Shift</h4>
+                    <ul class="space-y-3 text-sm text-stone-600">
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Integrate Ibotta into the Annual Operating Plan (AOP).</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Secure "Always On" status for core portfolio items.</li>
+                        <li class="flex items-start gap-2"><span class="text-primary">✓</span> Structure Joint Business Plans (JBPs) that mandate Ibotta participation.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Detailed Tactics (Accordion Style handled by simple details/summary for simplicity & robustness) -->
+            <div class="space-y-4">
+                <details class="group bg-stone-50 rounded-lg border border-borderWarm open">
+                    <summary class="flex justify-between items-center font-medium cursor-pointer list-none p-4 text-stone-900 group-open:bg-stone-100 rounded-t-lg transition-colors">
+                        <span>Winning Arguments for The Pitch</span>
+                        <span class="transition group-open:rotate-180">▼</span>
+                    </summary>
+                    <div class="text-stone-600 p-4 pt-0 mt-4 border-t border-stone-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <strong class="text-stone-800 block mb-1">Argument: "Retailer Relationships"</strong>
+                                <p class="text-sm">Retailers will be angry if we pull funds? <br><em>Counter:</em> Retailers care about velocity. If Ibotta moves more units through their registers, the retailer wins too. We are a volume driver, not a competitor.</p>
+                            </div>
+                            <div>
+                                <strong class="text-stone-800 block mb-1">Argument: "Budget is Fixed"</strong>
+                                <p class="text-sm">Trade is committed years in advance? <br><em>Counter:</em> "Incremental" funds exist for underperforming categories. Target the "fix-it" funds first.</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- View: Key Stakeholders -->
+        <section id="view-stakeholders" class="hidden fade-in space-y-8">
+            <div class="bg-white rounded-xl p-8 border border-borderWarm shadow-sm">
+                <h2 class="text-2xl font-serif font-bold text-stone-900 mb-2">Key Players & Engagement</h2>
+                <p class="text-stone-600">
+                    Trade budgets are guarded by specific gatekeepers. We must tailor the message to the specific KPI of the person across the table.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Persona 1 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl">BM</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900">Brand Manager</h3>
+                            <p class="text-xs text-stone-500">Focus: Market Share & Growth</p>
+                        </div>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <p class="text-sm text-stone-600"><strong>Pain Point:</strong> Needs to show growth to get promoted. Frustrated by retailer inefficiency.</p>
+                        <p class="text-sm text-stone-600"><strong>The Pitch:</strong> "Ibotta is your growth lever. We can conquest competitors and drive trial specifically for your SKU."</p>
+                    </div>
+                </div>
+
+                <!-- Persona 2 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center font-bold text-xl">SM</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900">Shopper Marketing</h3>
+                            <p class="text-xs text-stone-500">Focus: Retailer Relationships</p>
+                        </div>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <p class="text-sm text-stone-600"><strong>Pain Point:</strong> Being asked to do more with less. Needs innovative tactics for specific retailers.</p>
+                        <p class="text-sm text-stone-600"><strong>The Pitch:</strong> "We can geo-target users specifically at Walmart/Kroger, making you look like a hero to your retailer buyer."</p>
+                    </div>
+                </div>
+
+                <!-- Persona 3 -->
+                <div class="bg-white p-6 rounded-xl border border-borderWarm shadow-sm flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center font-bold text-xl">VP</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900">VP of Sales</h3>
+                            <p class="text-xs text-stone-500">Focus: Volume & Net Revenue</p>
+                        </div>
+                    </div>
+                    <div class="flex-grow space-y-3">
+                        <p class="text-sm text-stone-600"><strong>Pain Point:</strong> Trade spend efficiency (ROI) is declining. High 'cost to serve'.</p>
+                        <p class="text-sm text-stone-600"><strong>The Pitch:</strong> "Shift 10% of your inefficient trade spend to us, and we'll deliver 20% more volume at the same cost. Pure efficiency."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-50 border-t border-borderWarm py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-stone-500">Confidential Strategic Brief • Internal Use Only</p>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        // State Management
+        const state = {
+            currentView: 'summary',
+            chartsRendered: false
+        };
+
+        // Navigation Router
+        function router(viewName) {
+            // Update State
+            state.currentView = viewName;
+
+            // UI Updates: Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active', 'text-stone-900');
+                btn.classList.add('text-stone-500');
+            });
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            if(activeBtn) {
+                activeBtn.classList.add('nav-active', 'text-stone-900');
+                activeBtn.classList.remove('text-stone-500');
+            }
+
+            // UI Updates: Sections
+            document.querySelectorAll('section').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Trigger Charts if needed
+            if (!state.chartsRendered) {
+                renderCharts();
+                state.chartsRendered = true;
+            }
+        }
+
+        // Feature: Value Prop Highlighter
+        function highlightValueProp(id) {
+            // Reset all
+            ['velocity', 'attribution', 'agility'].forEach(key => {
+                const el = document.getElementById(`prop-${key}`);
+                el.classList.remove('border-l-primary', 'bg-stone-50');
+                el.classList.add('border-l-stone-300', 'bg-white');
+            });
+
+            // Highlight selected
+            const active = document.getElementById(`prop-${id}`);
+            active.classList.remove('border-l-stone-300', 'bg-white');
+            active.classList.add('border-l-primary', 'bg-stone-50');
+
+            // Update Chart Data Dynamically (Simulation)
+            updateValueChart(id);
+        }
+
+        let valueChartInstance = null;
+
+        function updateValueChart(scenario) {
+            if(!valueChartInstance) return;
+
+            let newData = [100, 100]; // Default
+            let label = "ROI Index";
+
+            if (scenario === 'velocity') {
+                newData = [100, 320]; // Retailer vs Ibotta
+                label = "Unit Velocity Index (Base=100)";
+            } else if (scenario === 'attribution') {
+                newData = [15, 100];
+                label = "Attribution Accuracy (%)";
+            } else if (scenario === 'agility') {
+                newData = [90, 14];
+                label = "Days to Launch (Lower is Better)";
+            }
+
+            valueChartInstance.data.datasets[0].data = newData;
+            valueChartInstance.data.datasets[0].label = label;
+            valueChartInstance.update();
+        }
+
+        // Chart Rendering
+        function renderCharts() {
+            // Chart 1: Summary Allocation (Pie)
+            const ctxSummary = document.getElementById('summaryChart').getContext('2d');
+            new Chart(ctxSummary, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Retailer Fees & Slotting', 'Price Reductions', 'Ibotta/Performance'],
+                    datasets: [{
+                        data: [50, 40, 10],
+                        backgroundColor: ['#d6d3d1', '#a8a29e', '#f97316'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Chart 2: Market Landscape (Bar)
+            const ctxMarket = document.getElementById('marketChart').getContext('2d');
+            new Chart(ctxMarket, {
+                type: 'bar',
+                data: {
+                    labels: ['Walmart', 'Kroger', 'Target', 'Costco', 'Albertsons', 'Publix'],
+                    datasets: [{
+                        label: 'Est. Share of Trade Budget (%)',
+                        data: [30, 18, 12, 10, 8, 5],
+                        backgroundColor: '#44403c',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { display: false } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Chart 3: Value Prop (Bar - Initial)
+            const ctxValue = document.getElementById('valueChart').getContext('2d');
+            valueChartInstance = new Chart(ctxValue, {
+                type: 'bar',
+                data: {
+                    labels: ['Traditional Retailer Promo', 'Ibotta Campaign'],
+                    datasets: [{
+                        label: 'Unit Velocity Index (Base=100)',
+                        data: [100, 320],
+                        backgroundColor: ['#d6d3d1', '#f97316'],
+                        borderRadius: 6,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            router('summary');
+        });
+
+    </script>
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. All visual elements are HTML/CSS or Chart.js Canvas. -->
+</body>
+</html>
